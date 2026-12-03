@@ -292,7 +292,6 @@ body {
 <div class="subtitle">say it to the stars. they won't tell.</div>
 <div class="counter" id="counter"></div>
 <div class="hint">click to confess · click a star to remember ✦</div>
-<button class="clear-btn" id="clear-all">clear the sky</button>
 
 <script>
 const colors = ['#ffe680','#a8d8ff','#ffb3d9','#c5ffd8','#d4b3ff','#fff'];
@@ -325,13 +324,6 @@ async function deleteStar(id) {
   if (activeCard) { activeCard.remove(); activeCard = null; }
 }
 
-async function clearAll() {
-  await fetch('/api/stars', { method: 'DELETE' });
-  stars = [];
-  document.querySelectorAll('.star').forEach(el => el.remove());
-  updateCounter();
-  if (activeCard) { activeCard.remove(); activeCard = null; }
-}
 
 // ── counter ──
 function updateCounter() {
@@ -465,7 +457,6 @@ document.body.addEventListener('click', (e) => {
   if (e.target.closest('.modal-overlay')) return;
   if (e.target.closest('.star')) return;
   if (e.target.closest('.confession-card')) return;
-  if (e.target.closest('.clear-btn')) return;
 
   const x = e.clientX, y = e.clientY;
 
