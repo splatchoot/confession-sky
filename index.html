@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✦ confession sky</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #0a0a2e 0%, #1a1040 40%, #2d1b69 100%);
+  overflow: hidden;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  cursor: crosshair;
+  position: relative;
+}
+
+.glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.15;
+  pointer-events: none;
+}
+.glow-1 { width: 400px; height: 400px; background: #7b5ea7; top: -100px; left: -100px; }
+.glow-2 { width: 300px; height: 300px; background: #3a6bc5; bottom: -50px; right: -50px; }
+.glow-3 { width: 200px; height: 200px; background: #c56bc5; top: 50%; left: 60%; }
+
+.moon {
+  position: absolute;
+  top: 8%;
+  right: 12%;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: #f5e6a3;
+  box-shadow: 0 0 40px 10px rgba(245,230,163,0.3), 0 0 80px 20px rgba(245,230,163,0.1);
+  animation: moonFloat 6s ease-in-out infinite;
+  pointer-events: none;
+}
+.moon::after {
+  content: '';
+  position: absolute;
+  top: 10px; left: 10px;
+  width: 55px; height: 55px;
+  border-radius: 50%;
+  background: #0a0a2e;
+}
+@keyframes moonFloat {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.firefly {
+  position: absolute;
+  width: 4px; height: 4px;
+  background: #ffe680;
+  border-radius: 50%;
+  box-shadow: 0 0 6px 2px rgba(255,230,128,0.6);
+  animation: fireflyDrift linear infinite;
+  pointer-events: none;
+}
+@keyframes fireflyDrift {
+  0% { transform: translate(0,0); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)); opacity: 0; }
+}
+
+.star {
+  position: absolute;
+  transform: translate(-50%,-50%) scale(0);
+  animation: starPop 0.5s cubic-bezier(0.34,1.56,0.64,1) forwards;
+  cursor: pointer;
+  z-index: 10;
+}
+.star:hover { filter: brightness(1.4); }
+.star svg {
+  width: var(--size);
+  height: var(--size);
+  filter: drop-shadow(0 0 4px var(--color));
+  animation: starTwinkle 2s ease-in-out infinite;
+}
+@keyframes starPop { to { transform: translate(-50%,-50%) scale(1); } }
+@keyframes starTwinkle { 0%,100%{opacity:1;} 50%{opacity:0.5;} }
+
+.shooting {
+  position: absolute;
+  width: 4px; height: 4px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 0 8px 3px rgba(255,255,255,0.8);
+  pointer-events: none;
+  z-index: 20;
+}
+.shooting::after {
+  content: '';
+  position: absolute;
+  top: 50%; left: 0;
+  width: 120px; height: 1.5px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.8), transparent);
+  transform: translateY(-50%);
+}
+
+.title {
+  position: absolute;
+  top: 10%; left: 50%;
+  transform: translateX(-50%);
+  color: rgba(255,255,255,0.9);
+  font-size: clamp(1.2rem, 3vw, 1.8rem);
+  font-weight: 300;
+  letter-spacing: 4px;
+  text-shadow: 0 0 20px rgba(180,160,255,0.5);
+  pointer-events: none;
+}
+
+.subtitle {
+  position: absolute;
+  top: calc(10% + 36px); left: 50%;
+  transform: translateX(-50%);
+  color: rgba(255,255,255,0.35);
+  font-size: 0.75rem;
+  letter-spacing: 2px;
+  pointer-events: none;
+}
+
+.hint {
+  position: absolute;
+  bottom: 6%; left: 50%;
+  transform: translateX(-50%);
+  color: rgba(255,255,255,0.4);
+  font-size: 0.8rem;
+  letter-spacing: 2px;
+  pointer-events: none;
+}
+
+.counter {
+  position: absolute;
+  top: calc(10% + 64px); left: 50%;
+  transform: translateX(-50%);
+  color: rgba(255,255,255,0.35);
+  font-size: 0.72rem;
+  letter-spacing: 1px;
+  pointer-events: none;
+}
+
+.clear-btn {
+  position: absolute;
+  bottom: 6%; right: 4%;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.3);
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 0.7rem;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.2s;
+  z-index: 15;
+}
+.clear-btn:hover {
+  background: rgba(255,100,100,0.1);
+  border-color: rgba(255,100,100,0.3);
+  color: rgba(255,150,150,0.7);
+}
+
+/* ── modal ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  animation: fadeIn 0.2s ease;
+}
+@keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+
+.modal {
+  background: linear-gradient(135deg, #1e1545, #2a1d5e);
+  border: 1px solid rgba(180,160,255,0.2);
+  border-radius: 16px;
+  padding: 32px;
+  width: min(90vw, 400px);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 40px rgba(120,90,200,0.1);
+  animation: modalPop 0.3s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes modalPop {
+  from { transform: scale(0.8); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.modal h3 {
+  color: rgba(255,255,255,0.9);
+  font-weight: 300;
+  letter-spacing: 2px;
+  margin-bottom: 6px;
+  font-size: 1rem;
+}
+.modal .modal-sub {
+  color: rgba(255,255,255,0.3);
+  font-size: 0.75rem;
+  margin-bottom: 18px;
+  letter-spacing: 1px;
+}
+.modal textarea {
+  width: 100%;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(180,160,255,0.25);
+  border-radius: 10px;
+  padding: 12px 16px;
+  color: #fff;
+  font-size: 0.9rem;
+  font-family: inherit;
+  outline: none;
+  resize: none;
+  min-height: 80px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.modal textarea::placeholder { color: rgba(255,255,255,0.25); }
+.modal textarea:focus {
+  border-color: rgba(180,160,255,0.6);
+  box-shadow: 0 0 12px rgba(120,90,200,0.2);
+}
+.modal-btns { display: flex; gap: 10px; margin-top: 18px; }
+.btn {
+  flex: 1;
+  padding: 11px;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: scale(0.97); }
+.btn-confess {
+  background: linear-gradient(135deg, #7b5ea7, #5a3d8a);
+  color: white;
+  box-shadow: 0 4px 15px rgba(120,90,200,0.3);
+}
+.btn-confess:hover { box-shadow: 0 6px 20px rgba(120,90,200,0.5); }
+.btn-skip {
+  background: rgba(255,255,255,0.05);
+  color: rgba(255,255,255,0.5);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+/* ── confession card ── */
+.confession-card {
+  position: fixed;
+  background: linear-gradient(135deg, #1e1545, #2a1d5e);
+  border: 1px solid rgba(180,160,255,0.3);
+  border-radius: 12px;
+  padding: 16px 20px;
+  max-width: 260px;
+  color: rgba(255,255,255,0.9);
+  font-size: 0.85rem;
+  line-height: 1.6;
+  z-index: 50;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.4), 0 0 20px rgba(120,90,200,0.15);
+  animation: cardIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  pointer-events: none;
+}
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.9); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.confession-card .card-label {
+  display: block;
+  color: rgba(255,230,163,0.7);
+  margin-bottom: 6px;
+  font-size: 0.65rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.confession-card .card-text {
+  font-style: italic;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.confession-card .card-meta {
+  font-size: 0.65rem;
+  color: rgba(255,255,255,0.3);
+  letter-spacing: 1px;
+  margin-top: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.confession-card .card-delete {
+  font-size: 0.6rem;
+  color: rgba(255,150,150,0.5);
+  cursor: pointer;
+  pointer-events: auto;
+  letter-spacing: 0;
+  transition: color 0.2s;
+}
+.confession-card .card-delete:hover { color: rgba(255,120,120,0.9); }
+</style>
+</head>
+<body>
+
+<div class="glow glow-1"></div>
+<div class="glow glow-2"></div>
+<div class="glow glow-3"></div>
+<div class="moon"></div>
+<div class="title">confession sky</div>
+<div class="subtitle">say it to the stars. they won't tell.</div>
+<div class="counter" id="counter"></div>
+<div class="hint">click to confess · click a star to remember ✦</div>
+<button class="clear-btn" id="clear-all">clear the sky</button>
+
+<script>
+const colors = ['#ffe680','#a8d8ff','#ffb3d9','#c5ffd8','#d4b3ff','#fff'];
+const sizes = [14,18,22,16,20,26];
+const counter = document.getElementById('counter');
+let stars = [];
+let activeCard = null;
+
+// ── API ──
+async function fetchStars() {
+  const res = await fetch('/api/stars');
+  stars = await res.json();
+}
+
+async function postStar(data) {
+  const res = await fetch('/api/stars', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+  return res.json();
+}
+
+async function deleteStar(id) {
+  await fetch(`/api/stars/${id}`, { method: 'DELETE' });
+  stars = stars.filter(s => s.id !== id);
+  const el = document.querySelector(`.star[data-id="${id}"]`);
+  if (el) el.remove();
+  updateCounter();
+  if (activeCard) { activeCard.remove(); activeCard = null; }
+}
+
+async function clearAll() {
+  await fetch('/api/stars', { method: 'DELETE' });
+  stars = [];
+  document.querySelectorAll('.star').forEach(el => el.remove());
+  updateCounter();
+  if (activeCard) { activeCard.remove(); activeCard = null; }
+}
+
+// ── counter ──
+function updateCounter() {
+  const withText = stars.filter(s => s.text).length;
+  counter.textContent = stars.length === 0
+    ? ''
+    : `${stars.length} star${stars.length!==1?'s':''} · ${withText} confession${withText!==1?'s':''}`;
+}
+
+// ── render ──
+function renderStar(data, animate = true) {
+  const el = document.createElement('div');
+  el.className = 'star';
+  el.dataset.id = data.id;
+  el.style.left = data.x + 'px';
+  el.style.top = data.y + 'px';
+  el.style.setProperty('--color', data.color);
+  el.style.setProperty('--size', data.size + 'px');
+
+  if (!animate) {
+    el.style.animation = 'none';
+    el.style.transform = 'translate(-50%, -50%) scale(1)';
+  }
+
+  el.innerHTML = `<svg viewBox="0 0 24 24" fill="${data.color}">
+    <path d="M12 0L14.5 9L24 9.5L16.5 15L19 24L12 18.5L5 24L7.5 15L0 9.5L9.5 9Z"/>
+  </svg>`;
+  document.body.appendChild(el);
+
+  el.addEventListener('click', (e) => {
+    e.stopPropagation();
+    showConfessionCard(el, data);
+  });
+}
+
+function restoreAll() {
+  stars.forEach(s => renderStar(s, false));
+  updateCounter();
+}
+
+// ── confession card ──
+function showConfessionCard(starEl, data) {
+  if (activeCard) activeCard.remove();
+
+  const card = document.createElement('div');
+  card.className = 'confession-card';
+
+  if (data.text) {
+    card.innerHTML = `
+      <span class="card-label">✦ a confession</span>
+      <div class="card-text">"${data.text}"</div>
+      <div class="card-meta">
+        <span>${new Date(data.time).toLocaleDateString()} · ${new Date(data.time).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</span>
+        <span class="card-delete" data-id="${data.id}">let go ✕</span>
+      </div>`;
+  } else {
+    card.innerHTML = `
+      <span class="card-label">✦ unspoken</span>
+      <div class="card-text"><em>a star with no words. some things stay inside.</em></div>
+      <div class="card-meta">
+        <span>${new Date(data.time).toLocaleDateString()}</span>
+        <span class="card-delete" data-id="${data.id}">let go ✕</span>
+      </div>`;
+  }
+
+  const rect = starEl.getBoundingClientRect();
+  let top = rect.bottom + 12;
+  if (top + 120 > window.innerHeight) top = rect.top - 130;
+  let left = rect.left + rect.width/2 - 130;
+  if (left < 10) left = 10;
+  if (left + 260 > window.innerWidth) left = window.innerWidth - 270;
+
+  card.style.top = top + 'px';
+  card.style.left = left + 'px';
+  document.body.appendChild(card);
+  activeCard = card;
+
+  const delBtn = card.querySelector('.card-delete');
+  if (delBtn) {
+    delBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      deleteStar(data.id);
+    });
+  }
+
+  setTimeout(() => { if (activeCard === card) { card.remove(); activeCard = null; } }, 6000);
+}
+
+// dismiss card on body click
+document.addEventListener('click', (e) => {
+  if (activeCard && !e.target.closest('.confession-card')) {
+    activeCard.remove();
+    activeCard = null;
+  }
+});
+
+// ── shooting star ──
+function shootStar(sx, sy) {
+  const el = document.createElement('div');
+  el.className = 'shooting';
+  document.body.appendChild(el);
+  const angle = Math.PI * (0.7 + Math.random() * 0.6);
+  const speed = 8 + Math.random() * 6;
+  const vx = Math.cos(angle) * speed;
+  const vy = Math.sin(angle) * speed * -1;
+  let x = sx, y = sy, frame = 0;
+  (function animate() {
+    x += vx; y += vy; frame++;
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    if (frame < 50) requestAnimationFrame(animate);
+    else el.remove();
+  })();
+}
+
+// ── fireflies ──
+for (let i = 0; i < 8; i++) {
+  const f = document.createElement('div');
+  f.className = 'firefly';
+  f.style.left = Math.random()*100 + '%';
+  f.style.top = Math.random()*100 + '%';
+  f.style.setProperty('--dx', (Math.random()-0.5)*200 + 'px');
+  f.style.setProperty('--dy', (Math.random()-0.5)*200 + 'px');
+  f.style.animationDuration = (6+Math.random()*8) + 's';
+  f.style.animationDelay = Math.random()*10 + 's';
+  document.body.appendChild(f);
+}
+
+// ── main click → modal → star ──
+document.body.addEventListener('click', (e) => {
+  if (e.target.closest('.modal-overlay')) return;
+  if (e.target.closest('.star')) return;
+  if (e.target.closest('.confession-card')) return;
+  if (e.target.closest('.clear-btn')) return;
+
+  const x = e.clientX, y = e.clientY;
+
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.innerHTML = `
+    <div class="modal">
+      <h3>what do you want to say?</h3>
+      <div class="modal-sub">no one will know. not even you, maybe. that's okay.</div>
+      <textarea id="confession-input" placeholder="the thing you've been carrying around..." maxlength="300"></textarea>
+      <div class="modal-btns">
+        <button class="btn btn-skip" id="btn-skip">just a star</button>
+        <button class="btn btn-confess" id="btn-confess">confess it ✦</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+
+  const input = overlay.querySelector('#confession-input');
+  setTimeout(() => input.focus(), 100);
+
+  function close() { overlay.remove(); }
+
+  async function submit() {
+    const text = input.value.trim();
+    close();
+    const data = {
+      x, y,
+      text: text || null,
+      color: colors[Math.floor(Math.random()*colors.length)],
+      size: sizes[Math.floor(Math.random()*sizes.length)]
+    };
+    const star = await postStar(data);
+    stars.push(star);
+    renderStar(star, true);
+    updateCounter();
+    if (stars.length % 5 === 0) shootStar(x, y);
+  }
+
+  overlay.querySelector('#btn-confess').onclick = submit;
+  overlay.querySelector('#btn-skip').onclick = async () => {
+    close();
+    const data = {
+      x, y,
+      text: null,
+      color: colors[Math.floor(Math.random()*colors.length)],
+      size: sizes[Math.floor(Math.random()*sizes.length)]
+    };
+    const star = await postStar(data);
+    stars.push(star);
+    renderStar(star, true);
+    updateCounter();
+    if (stars.length % 5 === 0) shootStar(x, y);
+  };
+
+  input.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); submit(); }
+    if (ev.key === 'Escape') { close(); }
+  });
+  overlay.addEventListener('click', (ev) => {
+    if (ev.target === overlay) close();
+  });
+});
+
+// ── clear all ──
+document.getElementById('clear-all').addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (stars.length === 0) return;
+  if (!confirm('let go of all your confessions? they\'ll be gone for good.')) return;
+  clearAll();
+});
+
+// ── init ──
+(async () => {
+  await fetchStars();
+  restoreAll();
+})();
+</script>
+</body>
+</html>
