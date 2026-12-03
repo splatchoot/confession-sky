@@ -549,14 +549,6 @@ document.body.addEventListener('click', (e) => {
   });
 });
 
-// ── clear all ──
-document.getElementById('clear-all').addEventListener('click', (e) => {
-  e.stopPropagation();
-  if (stars.length === 0) return;
-  if (!confirm('let go of all your confessions? they\'ll be gone for good.')) return;
-  clearAll();
-});
-
 // ── init ──
 (async () => {
   await fetchStars();
